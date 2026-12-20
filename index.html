@@ -79,40 +79,41 @@
 
     <div id="chatBox" class="chat-box">
       <div class="msg bot">
-        <strong>Assistant :</strong> Bonjour ! Posez une question sur l'école (ex. : salut, inscription, horaires, frais, contact).
+        <strong>Assistant :</strong> Bonjour ! Écrivez votre message ci-dessous.
       </div>
     </div>
 
-    <form id="chatForm" class="bar">
+    <form id="chatForm" class="bar" novalidate>
       <input id="questionInput" type="text" placeholder="Posez une question sur l'école..." autocomplete="off" />
-      <button type="submit">Envoyer</button>
+      <button id="sendBtn" type="submit">Envoyer</button>
     </form>
-    <div class="hint">Mode gratuit sans clé API actif (vous pourrez connecter Gemini plus tard).</div>
+    <div class="hint">Mode local gratuit actif (sans clé API).</div>
   </div>
 
   <script>
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
     const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
 
     function repondre(texte) {
       const q = texte.toLowerCase();
-      if (q.includes("salut") || q.includes("bonjour") || q.includes("bonsoir")) {
+      if (q.includes("salut") || q.includes("bonjour") || q.includes("bonsoir") || q.includes("coucou")) {
         return "Bonjour ! Bienvenue au Groupe Scolaire Privé Moderne Elhadj Kassim Sacko. Comment puis-je vous aider ?";
       }
       if (q.includes("inscri")) {
-        return "Pour les inscriptions et réinscriptions, rapprochez-vous du secrétariat de l'école avec les pièces demandées selon le niveau.";
+        return "Pour les inscriptions et réinscriptions, rapprochez-vous du secrétariat de l'école avec les pièces demandées.";
       }
       if (q.includes("heur") || q.includes("horaire")) {
-        return "Les horaires exacts dépendent du cycle et des classes. Consultez l'affichage officiel de l'établissement.";
+        return "Les horaires dépendent du cycle et des classes. Consultez l'affichage officiel de l'établissement.";
       }
-      if (q.includes("frais") || q.includes("scolar") || q.includes("payer") || q.includes("argent")) {
-        return "Les modalités de scolarité sont communiquées directement par l'administration de l'école.";
+      if (q.includes("frais") || q.includes("scolar") || q.includes("payer")) {
+        return "Les modalités de scolarité sont communiquées directement par l'administration.";
       }
-      if (q.includes("contact") || q.includes("tel") || q.includes("téléphone") || q.includes("adresse") || q.includes("où")) {
+      if (q.includes("contact") || q.includes("tel") || q.includes("adresse") || q.includes("où")) {
         return "Adressez-vous à la direction du Groupe Scolaire Privé Moderne Elhadj Kassim Sacko pour les coordonnées à jour.";
       }
-      return "Je fonctionne en mode gratuit sans IA pour le moment. Essayez : inscription, horaires, frais ou contact.";
+      return "Message bien reçu : « " + texte + " ». (Mode local gratuit sans IA externe.)";
     }
 
     function ajouterMessage(auteur, texte, classeCss) {
@@ -130,15 +131,18 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    chatForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const texte = questionInput.value.trim();
+    function traiterEnvoi(e) {
+      if (e) e.preventDefault();
+      const texte = (questionInput.value || "").trim();
       if (!texte) return;
       ajouterMessage("Vous", texte, "user");
       ajouterMessage("Assistant", repondre(texte), "bot");
       questionInput.value = "";
       questionInput.focus();
-    });
+    }
+
+    chatForm.addEventListener("submit", traiterEnvoi);
+    sendBtn.addEventListener("click", traiterEnvoi);
   </script>
 </body>
 </html>
