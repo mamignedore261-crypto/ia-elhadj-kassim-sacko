@@ -3,85 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</title>
+  <title>Assistant IA — Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</title>
   <style>
     body {
-      font-family: system-ui, sans-serif;
-      max-width: 700px;
-      margin: 24px auto;
-      padding: 0 16px;
-      background: #11131a;
-      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7f6;
+      color: #111827;
+      margin: 0;
+      padding: 20px 14px;
     }
-    .carte {
-      background: #1b1f2b;
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      color: #143627;
+    }
+    .chat-box {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      min-height: 280px;
+      max-height: 420px;
+      overflow-y: auto;
+      margin-bottom: 14px;
     }
-    button {
-      margin: 4px 6px 4px 0;
-      padding: 9px 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
+    .msg {
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .user {
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .bot {
+      color: #111827;
+    }
+    .bar {
+      display: flex;
+      gap: 10px;
     }
     input {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #fff;
-    }
-    .reponse {
-      margin-top: 12px;
-      padding: 14px;
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid #9ca3af;
       border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      white-space: pre-line;
-      min-height: 70px;
+      background: #ffffff;
+      color: #111827;
+    }
+    button {
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 0;
+      border-radius: 10px;
+      background: #1f4e37;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #4b5563;
     }
   </style>
 </head>
 <body>
-  <div class="carte">
-    <h1>Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</h1>
-    <p>Assistant d'information (mode secours sans clé API).</p>
-    <div>
-      <button onclick="afficher('inscriptions')">Inscriptions</button>
-      <button onclick="afficher('horaires')">Horaires</button>
-      <button onclick="afficher('contact')">Contact</button>
+  <div class="wrap">
+    <h1>Assistant IA — Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</h1>
+
+    <div id="chatBox" class="chat-box">
+      <div class="msg bot">
+        <strong>Assistant :</strong> Bonjour ! Posez une question sur l'école (ex. : salut, inscription, horaires, frais, contact).
+      </div>
     </div>
-    <input id="recherche" placeholder="Tape un mot : inscription, horaire, contact..." oninput="chercher()" />
-    <div id="reponse" class="reponse">Appuie sur un bouton ou tape un mot-clé.</div>
+
+    <form id="chatForm" class="bar">
+      <input id="questionInput" type="text" placeholder="Posez une question sur l'école..." autocomplete="off" />
+      <button type="submit">Envoyer</button>
+    </form>
+    <div class="hint">Mode gratuit sans clé API actif (vous pourrez connecter Gemini plus tard).</div>
   </div>
 
   <script>
-    const infos = {
-      inscriptions: "Inscriptions : présentez-vous au secrétariat de l'école avec les pièces demandées selon le niveau.",
-      horaires: "Horaires : consultez l'affichage officiel de l'établissement pour les horaires exacts par classe.",
-      contact: "Contact : adressez-vous à la direction du Groupe Scolaire Privé Moderne Elhadj Kassim Sacko."
-    };
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const questionInput = document.getElementById("questionInput");
 
-    function afficher(cle) {
-      document.getElementById("reponse").textContent = infos[cle];
+    function repondre(texte) {
+      const q = texte.toLowerCase();
+      if (q.includes("salut") || q.includes("bonjour") || q.includes("bonsoir")) {
+        return "Bonjour ! Bienvenue au Groupe Scolaire Privé Moderne Elhadj Kassim Sacko. Comment puis-je vous aider ?";
+      }
+      if (q.includes("inscri")) {
+        return "Pour les inscriptions et réinscriptions, rapprochez-vous du secrétariat de l'école avec les pièces demandées selon le niveau.";
+      }
+      if (q.includes("heur") || q.includes("horaire")) {
+        return "Les horaires exacts dépendent du cycle et des classes. Consultez l'affichage officiel de l'établissement.";
+      }
+      if (q.includes("frais") || q.includes("scolar") || q.includes("payer") || q.includes("argent")) {
+        return "Les modalités de scolarité sont communiquées directement par l'administration de l'école.";
+      }
+      if (q.includes("contact") || q.includes("tel") || q.includes("téléphone") || q.includes("adresse") || q.includes("où")) {
+        return "Adressez-vous à la direction du Groupe Scolaire Privé Moderne Elhadj Kassim Sacko pour les coordonnées à jour.";
+      }
+      return "Je fonctionne en mode gratuit sans IA pour le moment. Essayez : inscription, horaires, frais ou contact.";
     }
 
-    function chercher() {
-      const texte = document.getElementById("recherche").value.toLowerCase();
+    function ajouterMessage(auteur, texte, classeCss) {
+      const div = document.createElement("div");
+      div.className = "msg";
+      const label = document.createElement("span");
+      label.className = classeCss;
+      label.textContent = auteur + " : ";
+      const corps = document.createElement("span");
+      corps.className = "bot";
+      corps.textContent = texte;
+      div.appendChild(label);
+      div.appendChild(corps);
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const texte = questionInput.value.trim();
       if (!texte) return;
-      if (texte.includes("inscri")) return afficher("inscriptions");
-      if (texte.includes("heur") || texte.includes("horaire")) return afficher("horaires");
-      if (texte.includes("contact") || texte.includes("tel") || texte.includes("adresse")) return afficher("contact");
-      document.getElementById("reponse").textContent = "Aucune réponse trouvée pour ce mot. Essaie : inscription, horaire, contact.";
-    }
+      ajouterMessage("Vous", texte, "user");
+      ajouterMessage("Assistant", repondre(texte), "bot");
+      questionInput.value = "";
+      questionInput.focus();
+    });
   </script>
 </body>
 </html>
