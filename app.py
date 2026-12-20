@@ -61,12 +61,15 @@ def accueil():
         body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 0 16px; background: #f5f7fa; }
         h2 { color: #1b4332; }
         #chat { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; min-height: 260px; margin-bottom: 12px; }
-        .msg { margin: 10px 0; line-height: 1.4; }
+        .msg { margin: 12px 0; line-height: 1.4; }
         .user { font-weight: bold; color: #0b3954; }
         .bot { color: #1b4332; }
+        .audio-controls { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+        .audio-btn { padding: 5px 10px; font-size: 13px; background: #2d6a4f; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+        .stop-btn { background: #6c757d; }
         form { display: flex; gap: 8px; }
         input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
-        button { padding: 10px 16px; background: #1b4332; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+        button[type="submit"] { padding: 10px 16px; background: #1b4332; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
       </style>
     </head>
     <body>
@@ -81,10 +84,53 @@ def accueil():
         const input = document.getElementById("question");
         const chat = document.getElementById("chat");
 
-        function ajouter(auteur, texte, cls) {
+        function lireTexte(texte) {
+          if (!("speechSynthesis" in window)) {
+            alert("La lecture audio n'est pas supportée sur ce navigateur.");
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(texte);
+          utterance.lang = "fr-FR";
+          utterance.rate = 1.0;
+          window.speechSynthesis.speak(utterance);
+        }
+
+        function stopperAudio() {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        }
+
+        function ajouterMessage(auteur, texte, cls, avecAudio = false) {
           const div = document.createElement("div");
           div.className = "msg " + cls;
-          div.textContent = auteur + " : " + texte;
+
+          const p = document.createElement("div");
+          p.textContent = auteur + " : " + texte;
+          div.appendChild(p);
+
+          if (avecAudio) {
+            const controls = document.createElement("div");
+            controls.className = "audio-controls";
+
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "audio-btn";
+            playBtn.textContent = "Écouter";
+            playBtn.onclick = () => lireTexte(texte);
+
+            const stopBtn = document.createElement("button");
+            stopBtn.type = "button";
+            stopBtn.className = "audio-btn stop-btn";
+            stopBtn.textContent = "Stop";
+            stopBtn.onclick = stopperAudio;
+
+            controls.appendChild(playBtn);
+            controls.appendChild(stopBtn);
+            div.appendChild(controls);
+          }
+
           chat.appendChild(div);
           chat.scrollTop = chat.scrollHeight;
         }
@@ -93,7 +139,7 @@ def accueil():
           e.preventDefault();
           const q = input.value.trim();
           if (!q) return;
-          ajouter("Vous", q, "user");
+          ajouterMessage("Vous", q, "user", false);
           input.value = "";
           try {
             const res = await fetch("/ask", {
@@ -102,9 +148,10 @@ def accueil():
               body: JSON.stringify({ question: q })
             });
             const data = await res.json();
-            ajouter("Assistant", data.reponse || data.detail || "Erreur", "bot");
+            const reponse = data.reponse || data.detail || "Erreur";
+            ajouterMessage("Assistant", reponse, "bot", true);
           } catch (err) {
-            ajouter("Assistant", "Erreur de connexion.", "bot");
+            ajouterMessage("Assistant", "Erreur de connexion.", "bot", false);
           }
         });
       </script>
