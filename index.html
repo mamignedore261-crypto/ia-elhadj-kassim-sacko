@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 700px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #11131a;
+      color: #f3f4f6;
+    }
+    .carte {
+      background: #1b1f2b;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    button {
+      margin: 4px 6px 4px 0;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+    }
+    .reponse {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      white-space: pre-line;
+      min-height: 70px;
+    }
+  </style>
+</head>
+<body>
+  <div class="carte">
+    <h1>Groupe Scolaire Privé Moderne Elhadj Kassim Sacko</h1>
+    <p>Assistant d'information (mode secours sans clé API).</p>
+    <div>
+      <button onclick="afficher('inscriptions')">Inscriptions</button>
+      <button onclick="afficher('horaires')">Horaires</button>
+      <button onclick="afficher('contact')">Contact</button>
+    </div>
+    <input id="recherche" placeholder="Tape un mot : inscription, horaire, contact..." oninput="chercher()" />
+    <div id="reponse" class="reponse">Appuie sur un bouton ou tape un mot-clé.</div>
+  </div>
+
+  <script>
+    const infos = {
+      inscriptions: "Inscriptions : présentez-vous au secrétariat de l'école avec les pièces demandées selon le niveau.",
+      horaires: "Horaires : consultez l'affichage officiel de l'établissement pour les horaires exacts par classe.",
+      contact: "Contact : adressez-vous à la direction du Groupe Scolaire Privé Moderne Elhadj Kassim Sacko."
+    };
+
+    function afficher(cle) {
+      document.getElementById("reponse").textContent = infos[cle];
+    }
+
+    function chercher() {
+      const texte = document.getElementById("recherche").value.toLowerCase();
+      if (!texte) return;
+      if (texte.includes("inscri")) return afficher("inscriptions");
+      if (texte.includes("heur") || texte.includes("horaire")) return afficher("horaires");
+      if (texte.includes("contact") || texte.includes("tel") || texte.includes("adresse")) return afficher("contact");
+      document.getElementById("reponse").textContent = "Aucune réponse trouvée pour ce mot. Essaie : inscription, horaire, contact.";
+    }
+  </script>
+</body>
+</html>
